@@ -1,0 +1,20 @@
+# Node & build
+node_modules/
+dist/
+build/
+
+# envs and secrets
+.env
+.env.local
+.env.*.local
+
+# OS/IDE
+.DS_Store
+Thumbs.db
+.vscode/
+npm-debug.log
+yarn-error.log
+
+# logs
+logs/
+*.log

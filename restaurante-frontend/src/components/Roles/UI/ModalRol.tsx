@@ -1,0 +1,192 @@
+
+import { useState } from "react";
+import axios from "axios";
+import type { Rol } from "../Types/RolTypes";
+
+interface ModalRolProps {
+  rol?: Rol;
+  onClose: () => void;
+  onSave: () => void;
+}
+
+const ModalRol: React.FC<ModalRolProps> = ({ rol, onClose, onSave }) => {
+  const [nombre, setNombre] = useState(rol?.nombre || "");
+  const [descripcion, setDescripcion] = useState(rol?.descripcion || "");
+  const [animarSalida, setAnimarSalida] = useState(false);
+
+  const handleSubmit = async () => {
+    try {
+      const data = { nombre, descripcion };
+      if (rol?.id) {
+        await axios.put(`http://localhost:3001/roles/${rol.id}`, data);
+      } else {
+        await axios.post("http://localhost:3001/roles", data);
+      }
+      cerrarConAnimacion();
+      onSave();
+    } catch (error) {
+      console.error("Error guardando rol", error);
+    }
+  };
+
+  const cerrarConAnimacion = () => {
+    setAnimarSalida(true);
+    setTimeout(() => {
+      setAnimarSalida(false);
+      onClose();
+    }, 600);
+  };
+
+  const modalAnimacion = animarSalida
+    ? { animation: "exitZoom 0.6s ease forwards" }
+    : { animation: "enterPop 1.0s cubic-bezier(0.175, 0.885, 0.32, 1.275)" };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "10px",
+    borderRadius: "8px",
+    border: "2px solid #e2b773",
+    backgroundColor: "#fff",
+    fontSize: "0.95rem",
+    transition: "0.3s",
+    boxShadow: "inset 0 2px 5px rgba(0,0,0,0.05)",
+    marginBottom: "15px",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    fontWeight: 600,
+    color: "#3B200B",
+    marginBottom: "4px",
+  };
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.5)",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        zIndex: 1000,
+        perspective: "1500px",
+      }}
+    >
+      <style>
+        {`
+          @keyframes enterPop {
+            0% { transform: scale(0.4) rotateX(-90deg); opacity: 0; filter: brightness(0.5); }
+            60% { transform: scale(1.1) rotateX(10deg); opacity: 1; filter: brightness(1.3); }
+            100% { transform: scale(1) rotateX(0deg); filter: brightness(1); }
+          }
+          @keyframes exitZoom {
+            0% { transform: scale(1) rotateX(0deg); opacity: 1; }
+            100% { transform: scale(0.5) rotateX(90deg); opacity: 0; }
+          }
+          @keyframes buttonPulse {
+            0%,100% { transform: scale(1); box-shadow: 0 0 10px #ffb300; }
+            50% { transform: scale(1.08); box-shadow: 0 0 25px #ffdd77; }
+          }
+        `}
+      </style>
+
+      <div
+        style={{
+          position: "relative",
+          background: "linear-gradient(145deg, #fff6d6, #ffe9b3)",
+          padding: "35px",
+          borderRadius: "20px",
+          border: "3px solid #5c3b09",
+          width: "440px",
+          transformStyle: "preserve-3d",
+          boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
+          ...modalAnimacion,
+          zIndex: 1,
+        }}
+      >
+        <h2
+          style={{
+            textAlign: "center",
+            color: "#3B200B",
+            fontSize: "1.9rem",
+            textShadow: "2px 2px 8px #facc15",
+            marginBottom: "22px",
+            fontWeight: "bold",
+            letterSpacing: "0.5px",
+          }}
+        >
+          {rol ? "Editar Rol" : "Crear Rol"}
+        </h2>
+
+        <div>
+          <label style={labelStyle}>Nombre:</label>
+          <input
+            type="text"
+            placeholder="Nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            style={inputStyle}
+            onFocus={(e) => (e.target.style.border = "2px solid #ffb300")}
+            onBlur={(e) => (e.target.style.border = "2px solid #e2b773")}
+          />
+        </div>
+
+        <div>
+          <label style={labelStyle}>Descripción:</label>
+          <input
+            type="text"
+            placeholder="Descripción"
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            style={inputStyle}
+            onFocus={(e) => (e.target.style.border = "2px solid #ffb300")}
+            onBlur={(e) => (e.target.style.border = "2px solid #e2b773")}
+          />
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "space-between", gap: "15px", marginTop: "25px" }}>
+          <button
+            onClick={cerrarConAnimacion}
+            style={{
+              flex: 1,
+              backgroundColor: "#fff",
+              color: "#3B200B",
+              border: "2px solid #3B200B",
+              padding: "10px",
+              borderRadius: "10px",
+              fontWeight: "bold",
+              cursor: "pointer",
+              transition: "all 0.3s",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#ffedd5")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#fff")}
+          >
+            Cancelar
+          </button>
+
+          <button
+            onClick={handleSubmit}
+            style={{
+              flex: 1,
+              background: "linear-gradient(90deg, #ffb300, #ffdd77, #ffb300)",
+              color: "#3B200B",
+              border: "none",
+              padding: "10px",
+              borderRadius: "10px",
+              fontWeight: "bold",
+              cursor: "pointer",
+              animation: "buttonPulse 2s infinite",
+              transition: "all 0.3s ease",
+            }}
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ModalRol;
